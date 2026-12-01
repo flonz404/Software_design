@@ -1,0 +1,132 @@
+{
+  "info": {
+    "name": "ВышBuild - Gateway API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Перед загрузкой выберите samples/valid.zip в поле file. Повтор с тем же submissionId идемпотентен. Для новой сдачи задайте другой UUID. Для локального запуска без Docker baseUrl = http://localhost:5080."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "assignment",
+      "value": "HW3"
+    },
+    {
+      "key": "submissionId",
+      "value": "c7657390-6c8c-49c5-b730-08433a1f8671"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "02. Upload and analyze",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "{{submissionId}}"
+          }
+        ],
+        "url": "{{baseUrl}}/submissions",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "student",
+              "value": "Иван Иванов",
+              "type": "text"
+            },
+            {
+              "key": "assignment",
+              "value": "{{assignment}}",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "samples/valid.zip"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Passed\", function () { pm.expect(pm.response.json().status).to.eql(\"Passed\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Get submission",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/submissions/{{submissionId}}"
+      }
+    },
+    {
+      "name": "04. Get report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/submissions/{{submissionId}}/report"
+      }
+    },
+    {
+      "name": "05. Assignment summary",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/assignments/{{assignment}}/reports"
+      }
+    },
+    {
+      "name": "06. Artifact metadata",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/artifacts/{{submissionId}}"
+      }
+    },
+    {
+      "name": "07. Download artifact",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/artifacts/{{submissionId}}/content"
+      }
+    },
+    {
+      "name": "08. Retry analysis",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/submissions/{{submissionId}}/analysis"
+      }
+    },
+    {
+      "name": "09. Report page",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/"
+      }
+    }
+  ]
+}
