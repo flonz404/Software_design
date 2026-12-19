@@ -1,0 +1,426 @@
+{
+  "info": {
+    "name": "ВышМаркет | HW4",
+    "description": "Запускайте по порядку. Первый запрос генерирует новый user_id. При ручном запуске повторите GET статуса, если заказ ещё в NEW.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8084"
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "failedId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Создать счёт",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/accounts?user_id={{userId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "accounts"
+          ],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "{{userId}}"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"userId\", pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function checkCode() { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "2. Пополнить на 1000 рублей",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/accounts/top-up?user_id={{userId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "accounts",
+            "top-up"
+          ],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "{{userId}}"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 1000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function checkCode() { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "3. Проверить баланс",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/accounts/balance?user_id={{userId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "accounts",
+            "balance"
+          ],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "{{userId}}"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function checkCode() { pm.response.to.have.status(200); });",
+              "pm.test(\"Баланс 1000\", function checkBalance() { pm.expect(pm.response.json().balance).to.eql(1000); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "4. Заказать на 350,50 рубля",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/orders?user_id={{userId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "orders"
+          ],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "{{userId}}"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 350.5,\n  \"description\": \"Книга по КПО\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 202\", function checkCode() { pm.response.to.have.status(202); });",
+              "const order = pm.response.json();",
+              "pm.collectionVariables.set(\"orderId\", order.id);",
+              "pm.collectionVariables.set(\"attempt\", 0);",
+              "pm.test(\"Заказ принят\", function checkOrder() {",
+              "    pm.expect(order.status).to.eql(\"NEW\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "5. Дождаться успешной оплаты",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/orders/{{orderId}}?user_id={{userId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "orders",
+            "{{orderId}}"
+          ],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "{{userId}}"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function checkCode() { pm.response.to.have.status(200); });",
+              "const order = pm.response.json();",
+              "const attempt = Number(pm.collectionVariables.get(\"attempt\") || 0);",
+              "if (order.status === \"NEW\" && attempt < 30) {",
+              "    pm.collectionVariables.set(\"attempt\", attempt + 1);",
+              "    setTimeout(function retry() { pm.execution.setNextRequest(pm.info.requestId); }, 500);",
+              "} else {",
+              "    pm.test(\"Проверка результата\", function checkResult() {",
+              "        pm.expect(order.status).to.eql(\"FINISHED\");",
+              "        pm.expect(order.reason).to.eql(null);",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "6. Заказать на 900 рублей",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/orders?user_id={{userId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "orders"
+          ],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "{{userId}}"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 900,\n  \"description\": \"Книга по КПО\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 202\", function checkCode() { pm.response.to.have.status(202); });",
+              "const order = pm.response.json();",
+              "pm.collectionVariables.set(\"failedId\", order.id);",
+              "pm.collectionVariables.set(\"attempt\", 0);",
+              "pm.test(\"Заказ принят\", function checkOrder() {",
+              "    pm.expect(order.status).to.eql(\"NEW\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "7. Проверить отказ при нехватке средств",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/orders/{{failedId}}?user_id={{userId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "orders",
+            "{{failedId}}"
+          ],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "{{userId}}"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function checkCode() { pm.response.to.have.status(200); });",
+              "const order = pm.response.json();",
+              "const attempt = Number(pm.collectionVariables.get(\"attempt\") || 0);",
+              "if (order.status === \"NEW\" && attempt < 30) {",
+              "    pm.collectionVariables.set(\"attempt\", attempt + 1);",
+              "    setTimeout(function retry() { pm.execution.setNextRequest(pm.info.requestId); }, 500);",
+              "} else {",
+              "    pm.test(\"Проверка результата\", function checkResult() {",
+              "        pm.expect(order.status).to.eql(\"CANCELLED\");",
+              "        pm.expect(order.reason).to.eql(\"INSUFFICIENT_FUNDS\");",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "8. Получить список заказов",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/orders?user_id={{userId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "orders"
+          ],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "{{userId}}"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function checkCode() { pm.response.to.have.status(200); });",
+              "pm.test(\"Два заказа\", function checkList() { pm.expect(pm.response.json()).to.have.lengthOf(2); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "9. Проверить остаток",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/accounts/balance?user_id={{userId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "accounts",
+            "balance"
+          ],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "{{userId}}"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function checkCode() { pm.response.to.have.status(200); });",
+              "pm.test(\"Баланс 649,50\", function checkBalance() { pm.expect(pm.response.json().balance).to.eql(649.5); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    }
+  ]
+}

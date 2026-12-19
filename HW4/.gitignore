@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+**/TestResults/
+.idea/
+.DS_Store
+data/
+.env
+__pycache__/
