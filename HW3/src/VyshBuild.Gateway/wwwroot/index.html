@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ВышBuild - проверка домашних работ</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<header><span>КПО / учебный CI</span><h1>ВышBuild</h1><p>Загрузите C# проект в ZIP и получите отчёт о его структуре.</p></header>
+<main>
+  <section>
+    <h2>Отправить работу</h2>
+    <p>Проверка эвристическая: код не компилируется и не запускается. ZIP до 10 МиБ.</p>
+    <form id="upload-form">
+      <label>Студент<input name="student" required maxlength="120" placeholder="Иван Иванов"></label>
+      <label>Задание<input name="assignment" required maxlength="120" placeholder="HW3"></label>
+      <label>Архив с исходниками<input name="file" type="file" accept=".zip" required></label>
+      <button type="submit">Загрузить и проверить</button>
+    </form>
+    <p id="upload-status" role="status" aria-live="polite"></p>
+  </section>
+  <section>
+    <h2>Отчёт по сдаче</h2>
+    <form id="report-form" class="inline">
+      <label>Идентификатор сдачи<input name="id" required placeholder="UUID"></label>
+      <button type="submit">Открыть</button>
+    </form>
+    <div id="report" aria-live="polite"><p class="muted">После проверки здесь появятся результат и список правил.</p></div>
+  </section>
+  <section class="wide">
+    <h2>Сводка по заданию</h2>
+    <form id="summary-form" class="inline">
+      <label>Задание<input name="assignment" required maxlength="120" placeholder="HW3"></label>
+      <button type="submit">Показать сводку</button>
+    </form>
+    <div id="summary" aria-live="polite"></div>
+  </section>
+</main>
+<footer>Passed означает прохождение правил структуры, а не гарантию успешной сборки.</footer>
+</body>
+</html>

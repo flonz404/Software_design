@@ -1,0 +1,10 @@
+**/bin
+**/obj
+**/.idea
+**/data
+**/.DS_Store
+.env
+tests
+postman
+scripts
+*.md
